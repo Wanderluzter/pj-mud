@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ashwake // MUD Event Engine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="scanlines" aria-hidden="true"></div>
+
+<div id="boot" class="boot-screen">
+  <pre class="boot-log" id="bootLog"></pre>
+  <div class="boot-form" id="bootForm">
+    <label for="nameInput">wanderer name //</label>
+    <input id="nameInput" type="text" maxlength="20" autocomplete="off" spellcheck="false" placeholder="unnamed" />
+    <button id="startBtn">enter the world</button>
+  </div>
+</div>
+
+<div id="game" class="game hidden">
+  <header class="statusbar">
+    <div class="statusbar-row">
+      <span class="tag">ASHWAKE</span>
+      <span id="playerName" class="player-name">—</span>
+      <span class="divider">·</span>
+      <span id="regionName">—</span>
+    </div>
+    <div class="statusbar-row stats">
+      <div class="stat"><span class="stat-label">LV</span><span id="statLevel">1</span></div>
+      <div class="stat hp"><span class="stat-label">HP</span>
+        <div class="bar"><div id="hpFill" class="bar-fill"></div></div>
+        <span id="hpText">30/30</span>
+      </div>
+      <div class="stat xp"><span class="stat-label">XP</span>
+        <div class="bar"><div id="xpFill" class="bar-fill xp-fill"></div></div>
+        <span id="xpText">0</span>
+      </div>
+      <div class="stat weather"><span id="weatherTime">—</span></div>
+    </div>
+  </header>
+
+  <main class="terminal" id="terminal">
+    <div class="terminal-inner" id="terminalInner"></div>
+  </main>
+
+  <footer class="controls">
+    <div id="choices" class="choices"></div>
+    <div class="footer-actions">
+      <button id="moveBtn" class="ghost-btn">travel ▸</button>
+      <button id="eventBtn" class="primary-btn">seek an event</button>
+    </div>
+  </footer>
+
+  <div id="moveMenu" class="move-menu hidden">
+    <div class="move-menu-title">connected regions</div>
+    <div id="moveOptions" class="move-options"></div>
+    <button id="moveCancel" class="ghost-btn small">cancel</button>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
