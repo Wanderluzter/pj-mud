@@ -3,8 +3,9 @@
 // ---------------------------------------------------------------------------
 // This is the single source of truth for what CAN exist in each region.
 // The AI is only ever allowed to pick from these lists — it never invents
-// enemies, NPCs, factions, or event types on its own. Adding a new region
-// or creature to the game means editing this file, not the prompt.
+// enemies, NPCs, factions, resources, or event types on its own. Adding a
+// new region or creature to the game means editing this file, not the
+// prompt.
 // ---------------------------------------------------------------------------
 
 export const REGIONS = {
@@ -12,13 +13,45 @@ export const REGIONS = {
     id: "northern_forest",
     name: "Northern Forest",
     biome: "forest",
-    danger: 2, // 1 (safe) - 5 (deadly)
+    danger: 2, // 0 (safe) - 5 (deadly)
     connectedRegions: ["riverside_road", "frostpeak_foothills"],
     possibleEnemies: ["Wolf", "Goblin", "Giant Spider", "Bandit Scout"],
     possibleNPCs: ["Hunter", "Merchant", "Lost Child", "Woodcutter"],
     possibleEvents: ["Combat", "NPC", "Quest", "Discovery", "Lore"],
     factions: ["Northern Village", "Ashwood Bandits"],
-    ambientTags: ["dense canopy", "damp undergrowth", "distant birdsong", "old trail markers"]
+    ambientTags: ["dense canopy", "damp undergrowth", "distant birdsong", "old trail markers"],
+    // "Look surroundings" pulls from this pool. Each node is a self-contained
+    // mini stat-check event resolved entirely by the engine (see
+    // resolveLook in gameEngine.js) — the AI only narrates what's noticed.
+    resourceNodes: [
+      {
+        id: "forage_berries",
+        name: "Wild Berries Bush",
+        action: "Forage",
+        stat: "AGI",
+        difficulty: 8,
+        hungerCost: 1,
+        yields: [{ item: "wild_berries", weight: 70, qty: 2 }, { item: "Nothing", weight: 30 }]
+      },
+      {
+        id: "hunt_rabbit",
+        name: "Rabbit Tracks",
+        action: "Hunt",
+        stat: "AGI",
+        difficulty: 12,
+        hungerCost: 3,
+        yields: [{ item: "raw_rabbit_meat", weight: 55, qty: 1 }, { item: "Nothing", weight: 45 }]
+      },
+      {
+        id: "gather_herbs",
+        name: "Herb Patch",
+        action: "Gather",
+        stat: "END",
+        difficulty: 10,
+        hungerCost: 1,
+        yields: [{ item: "wild_berries", weight: 40, qty: 1 }, { item: "Nothing", weight: 60 }]
+      }
+    ]
   },
   riverside_road: {
     id: "riverside_road",
@@ -30,7 +63,27 @@ export const REGIONS = {
     possibleNPCs: ["Merchant", "Traveler", "Guard", "Bard"],
     possibleEvents: ["NPC", "Quest", "Discovery", "Combat", "Lore"],
     factions: ["Millhaven Trade Guild", "Ashwood Bandits"],
-    ambientTags: ["cart ruts", "river mist", "wayside shrine", "packed gravel"]
+    ambientTags: ["cart ruts", "river mist", "wayside shrine", "packed gravel"],
+    resourceNodes: [
+      {
+        id: "fish_river",
+        name: "Calm River Bend",
+        action: "Fish",
+        stat: "AGI",
+        difficulty: 9,
+        hungerCost: 2,
+        yields: [{ item: "raw_fish", weight: 60, qty: 1 }, { item: "Nothing", weight: 40 }]
+      },
+      {
+        id: "forage_road_berries",
+        name: "Roadside Brambles",
+        action: "Forage",
+        stat: "AGI",
+        difficulty: 7,
+        hungerCost: 1,
+        yields: [{ item: "wild_berries", weight: 65, qty: 1 }, { item: "Nothing", weight: 35 }]
+      }
+    ]
   },
   frostpeak_foothills: {
     id: "frostpeak_foothills",
@@ -42,7 +95,27 @@ export const REGIONS = {
     possibleNPCs: ["Hermit", "Prospector", "Scholar"],
     possibleEvents: ["Combat", "Discovery", "Lore", "NPC"],
     factions: ["Frostpeak Clan"],
-    ambientTags: ["thin cold air", "loose scree", "wind-carved rock", "distant glacier groan"]
+    ambientTags: ["thin cold air", "loose scree", "wind-carved rock", "distant glacier groan"],
+    resourceNodes: [
+      {
+        id: "mine_ore",
+        name: "Exposed Ore Vein",
+        action: "Mine",
+        stat: "STR",
+        difficulty: 13,
+        hungerCost: 3,
+        yields: [{ item: "frost_shard", weight: 40, qty: 1 }, { item: "Nothing", weight: 60 }]
+      },
+      {
+        id: "hunt_frost_tracks",
+        name: "Frozen Tracks",
+        action: "Hunt",
+        stat: "AGI",
+        difficulty: 14,
+        hungerCost: 3,
+        yields: [{ item: "raw_rabbit_meat", weight: 35, qty: 1 }, { item: "Nothing", weight: 65 }]
+      }
+    ]
   },
   millhaven_town: {
     id: "millhaven_town",
@@ -54,7 +127,18 @@ export const REGIONS = {
     possibleNPCs: ["Blacksmith", "Innkeeper", "Guard Captain", "Merchant", "Beggar"],
     possibleEvents: ["NPC", "Quest", "Lore"],
     factions: ["Millhaven Trade Guild"],
-    ambientTags: ["market chatter", "woodsmoke", "cobblestone", "creaking sign posts"]
+    ambientTags: ["market chatter", "woodsmoke", "cobblestone", "creaking sign posts"],
+    resourceNodes: [
+      {
+        id: "market_scraps",
+        name: "Market Stall Scraps",
+        action: "Search",
+        stat: "END",
+        difficulty: 6,
+        hungerCost: 0,
+        yields: [{ item: "bread", weight: 50, qty: 1 }, { item: "Nothing", weight: 50 }]
+      }
+    ]
   }
 };
 
@@ -84,11 +168,13 @@ export const ENEMY_STATS = {
   "Ice Wraith": { hp: 30, minDmg: 4, maxDmg: 9, xp: 28, lootTable: "elemental_mid" }
 };
 
+// Loot tables now reference item ids from world/items.js (not display strings)
+// so drops can be stacked, equipped, cooked, or eaten by the inventory system.
 export const LOOT_TABLES = {
-  beast_low: [{ item: "Cracked Fang", weight: 40 }, { item: "Rough Pelt", weight: 40 }, { item: "Nothing", weight: 20 }],
-  beast_mid: [{ item: "Beast Hide", weight: 35 }, { item: "Venom Sac", weight: 25 }, { item: "Nothing", weight: 40 }],
-  beast_high: [{ item: "Troll Hide", weight: 30 }, { item: "Rare Claw", weight: 20 }, { item: "Nothing", weight: 50 }],
-  humanoid_low: [{ item: "Rusty Dagger", weight: 30 }, { item: "Copper Coins", weight: 50 }, { item: "Nothing", weight: 20 }],
-  humanoid_mid: [{ item: "Silver Coins", weight: 45 }, { item: "Traveler's Map", weight: 15 }, { item: "Nothing", weight: 40 }],
-  elemental_mid: [{ item: "Frost Shard", weight: 35 }, { item: "Nothing", weight: 65 }]
+  beast_low: [{ item: "cracked_fang", weight: 40 }, { item: "rough_pelt", weight: 40 }, { item: "Nothing", weight: 20 }],
+  beast_mid: [{ item: "beast_hide", weight: 35 }, { item: "venom_sac", weight: 25 }, { item: "Nothing", weight: 40 }],
+  beast_high: [{ item: "troll_hide", weight: 30 }, { item: "rare_claw", weight: 20 }, { item: "Nothing", weight: 50 }],
+  humanoid_low: [{ item: "rusty_dagger", weight: 30 }, { item: "copper_coins", weight: 50 }, { item: "Nothing", weight: 20 }],
+  humanoid_mid: [{ item: "silver_coins", weight: 45 }, { item: "travelers_map", weight: 15 }, { item: "Nothing", weight: 40 }],
+  elemental_mid: [{ item: "frost_shard", weight: 35 }, { item: "Nothing", weight: 65 }]
 };

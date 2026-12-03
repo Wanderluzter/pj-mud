@@ -37,3 +37,11 @@ export function pickMany(arr, count) {
   }
   return result;
 }
+
+// d20 + stat vs a static difficulty class. Used for Forage/Hunt/Mine/Fish
+// interactions from "Look surroundings" — always engine-side, never the AI.
+export function rollCheck(statValue, difficulty) {
+  const roll = randomInt(1, 20);
+  const total = roll + statValue;
+  return { roll, statValue, total, difficulty, success: total >= difficulty };
+}

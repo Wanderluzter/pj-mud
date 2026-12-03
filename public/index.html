@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Ashwake // MUD Event Engine</title>
+<title>Ashwake // Campaign Engine</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css" />
@@ -11,15 +11,51 @@
 <body>
 <div class="scanlines" aria-hidden="true"></div>
 
-<div id="boot" class="boot-screen">
+<!-- ============================= LANDING ============================= -->
+<div id="landing" class="boot-screen">
   <pre class="boot-log" id="bootLog"></pre>
-  <div class="boot-form" id="bootForm">
-    <label for="nameInput">wanderer name //</label>
-    <input id="nameInput" type="text" maxlength="20" autocomplete="off" spellcheck="false" placeholder="unnamed" />
-    <button id="startBtn">enter the world</button>
+
+  <div class="landing-choices" id="landingChoices">
+    <button class="landing-btn primary" data-choice="quickstart">
+      <span class="landing-btn-title">Quick Start</span>
+      <span class="landing-btn-sub">Play the built-in demo world solo, no setup</span>
+    </button>
+    <button class="landing-btn" data-choice="join">
+      <span class="landing-btn-title">Join a Campaign</span>
+      <span class="landing-btn-sub">Enter a code from your table's Master</span>
+    </button>
+    <button class="landing-btn" data-choice="master">
+      <span class="landing-btn-title">Become the Master</span>
+      <span class="landing-btn-sub">Define your own world, lore, and rules</span>
+    </button>
+  </div>
+
+  <div class="boot-form hidden" id="joinForm">
+    <label for="joinCodeInput">campaign join code //</label>
+    <input id="joinCodeInput" type="text" maxlength="8" autocomplete="off" spellcheck="false" placeholder="ABC123" style="text-transform:uppercase" />
+    <button id="joinSubmitBtn">find campaign</button>
+    <button id="joinBackBtn" class="ghost-btn small">back</button>
   </div>
 </div>
 
+<!-- ============================= MASTER CONSOLE ============================= -->
+<div id="master" class="master-screen hidden">
+  <div class="master-inner" id="masterInner"></div>
+</div>
+
+<!-- ============================= CHARACTER CREATION ============================= -->
+<div id="charCreate" class="boot-screen hidden">
+  <div class="campaign-intro" id="campaignIntro"></div>
+  <div class="class-select" id="classSelect"></div>
+  <div class="boot-form" id="charForm">
+    <label for="charNameInput">character name //</label>
+    <input id="charNameInput" type="text" maxlength="20" autocomplete="off" spellcheck="false" placeholder="unnamed" />
+    <button id="charStartBtn">start session</button>
+    <button id="charBackBtn" class="ghost-btn small">back</button>
+  </div>
+</div>
+
+<!-- ============================= GAME ============================= -->
 <div id="game" class="game hidden">
   <header class="statusbar">
     <div class="statusbar-row">
@@ -27,18 +63,24 @@
       <span id="playerName" class="player-name">—</span>
       <span class="divider">·</span>
       <span id="regionName">—</span>
+      <span class="divider">·</span>
+      <span id="weatherTime" class="weather">—</span>
     </div>
     <div class="statusbar-row stats">
       <div class="stat"><span class="stat-label">LV</span><span id="statLevel">1</span></div>
       <div class="stat hp"><span class="stat-label">HP</span>
         <div class="bar"><div id="hpFill" class="bar-fill"></div></div>
-        <span id="hpText">30/30</span>
+        <span id="hpText">35/35</span>
       </div>
       <div class="stat xp"><span class="stat-label">XP</span>
         <div class="bar"><div id="xpFill" class="bar-fill xp-fill"></div></div>
         <span id="xpText">0</span>
       </div>
-      <div class="stat weather"><span id="weatherTime">—</span></div>
+      <div class="stat hunger"><span class="stat-label">HGR</span>
+        <div class="bar"><div id="hungerFill" class="bar-fill hunger-fill"></div></div>
+        <span id="hungerText">100</span>
+      </div>
+      <div id="pointsBadge" class="points-badge hidden">points available</div>
     </div>
   </header>
 
@@ -48,16 +90,29 @@
 
   <footer class="controls">
     <div id="choices" class="choices"></div>
-    <div class="footer-actions">
-      <button id="moveBtn" class="ghost-btn">travel ▸</button>
-      <button id="eventBtn" class="primary-btn">seek an event</button>
+
+    <!-- Global action panel: available in ANY environment, regardless of pending event -->
+    <div class="action-panel" id="actionPanel">
+      <button class="action-btn" data-action="look">look ⌕</button>
+      <button class="action-btn" data-action="inventory">inventory ▤</button>
+      <button class="action-btn" data-action="equipment">gear ⚔</button>
+      <button class="action-btn" data-action="skills">skills ✦</button>
+      <button class="action-btn" data-action="rest">rest ☾</button>
+      <button class="action-btn" data-action="move">travel ▸</button>
+      <button class="action-btn" data-action="party">party ⚑</button>
+      <button class="action-btn primary" data-action="event">seek event ⚡</button>
     </div>
   </footer>
 
-  <div id="moveMenu" class="move-menu hidden">
-    <div class="move-menu-title">connected regions</div>
-    <div id="moveOptions" class="move-options"></div>
-    <button id="moveCancel" class="ghost-btn small">cancel</button>
+  <!-- Generic overlay panel used for travel / inventory / equipment / skills / party -->
+  <div id="overlay" class="overlay hidden">
+    <div class="overlay-panel">
+      <div class="overlay-header">
+        <span id="overlayTitle">—</span>
+        <button id="overlayClose" class="overlay-close">×</button>
+      </div>
+      <div id="overlayBody" class="overlay-body"></div>
+    </div>
   </div>
 </div>
 
