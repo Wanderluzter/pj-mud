@@ -847,3 +847,8 @@ export function publicPlayer(player) {
   const { pendingEvent, ...rest } = player;
   return { ...rest, hasPendingEvent: Boolean(pendingEvent), pendingEvent };
 }
+
+// Raw in-memory player map, used only by store/persistence.js.
+export function playerStore() {
+  return players;
+}

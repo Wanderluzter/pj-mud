@@ -781,3 +781,8 @@ html, body {
 /* Party overlay reuses .list-option; small live dot */
 .party-hp-bar { width: 60px; height: 4px; background: #1c1f16; border: 1px solid var(--line); display: inline-block; margin: 0 6px; }
 .party-hp-fill { height: 100%; background: var(--green-dim); }
+
+/* ---------------- Optional AI key (landing) ---------------- */
+.ai-key-row { width: min(440px, 90vw); display: flex; justify-content: center; }
+.ai-key-row .ghost-btn.small { align-self: center; }
+.ai-key-note { margin: 4px 0 0; color: var(--ink-dim); font-size: 11px; line-height: 1.5; }

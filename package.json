@@ -1,9 +1,12 @@
 {
-  "name": "mud-event-mvp",
+  "name": "haze-maze",
   "version": "1.0.0",
-  "description": "Static-rules + AI-narrated event generator MVP for a text MUD, powered by OpenRouter.",
+  "description": "Haze Maze: multiplayer text RPG (MUD) campaign engine. Static rules, AI narration via OpenRouter.",
   "main": "server.js",
   "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js"

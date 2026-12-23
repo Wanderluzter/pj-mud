@@ -1,4 +1,5 @@
 import "dotenv/config";
+import { getRequestOpenRouterKey } from "./requestContext.js";
 
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 const MODEL = process.env.OPENROUTER_MODEL || "anthropic/claude-3.5-haiku";
@@ -85,10 +86,12 @@ function stripFences(text) {
  *   system prompt rather than sent as-is, and is stripped before sending.
  */
 export async function generateEventNarrative(context) {
-  const apiKey = process.env.OPENROUTER_API_KEY;
+  // The player's own key (sent from the browser) wins; the server key is a
+  // fallback for local play. With neither, the engine uses offline narration.
+  const apiKey = getRequestOpenRouterKey() || process.env.OPENROUTER_API_KEY;
   if (!apiKey) {
     throw new Error(
-      "OPENROUTER_API_KEY is not set. Copy .env.example to .env and add your key from https://openrouter.ai/keys"
+      "No OpenRouter key: paste your own key in the game, or set OPENROUTER_API_KEY in .env (key from https://openrouter.ai/keys)"
     );
   }
 
@@ -102,8 +105,10 @@ export async function generateEventNarrative(context) {
       "Content-Type": "application/json",
       Authorization: `Bearer ${apiKey}`,
       // Optional but recommended by OpenRouter for attribution/rate limits:
-      "HTTP-Referer": process.env.APP_URL || "http://localhost:3000",
-      "X-Title": "MUD Event Generator MVP"
+      "HTTP-Referer":
+        process.env.APP_URL ||
+        (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000"),
+      "X-Title": "Haze Maze"
     },
     body: JSON.stringify({
       model: MODEL,

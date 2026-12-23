@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Ashwake // Campaign Engine</title>
+<title>Haze Maze // Campaign Engine</title>
+<meta name="description" content="Haze Maze: a multiplayer text RPG where a Master builds the world and an AI narrates inside its rules." />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css" />
@@ -36,6 +37,21 @@
     <button id="joinSubmitBtn">find campaign</button>
     <button id="joinBackBtn" class="ghost-btn small">back</button>
   </div>
+
+  <!-- Optional: the player's own OpenRouter key for AI narration. Kept in this
+       browser only and sent with each narration request; without it the game
+       uses its offline narration. -->
+  <div class="ai-key-row" id="aiKeyRow">
+    <button id="aiKeyToggle" class="ghost-btn small" type="button">AI narration: offline · add your OpenRouter key</button>
+  </div>
+  <div class="boot-form hidden" id="aiKeyForm">
+    <label for="aiKeyInput">openrouter key (optional) //</label>
+    <input id="aiKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="sk-or-..." />
+    <button id="aiKeySaveBtn" type="button">save key</button>
+    <button id="aiKeyClearBtn" class="ghost-btn small" type="button">remove key</button>
+    <button id="aiKeyBackBtn" class="ghost-btn small" type="button">back</button>
+    <p class="ai-key-note">Saved only in this browser and sent with each narration request, never stored on the server. Get one at openrouter.ai/keys. Without a key the game still works with offline narration.</p>
+  </div>
 </div>
 
 <!-- ============================= MASTER CONSOLE ============================= -->
@@ -59,7 +75,7 @@
 <div id="game" class="game hidden">
   <header class="statusbar">
     <div class="statusbar-row">
-      <span class="tag">ASHWAKE</span>
+      <span class="tag">HAZE MAZE</span>
       <span id="playerName" class="player-name">—</span>
       <span class="divider">·</span>
       <span id="regionName">—</span>
