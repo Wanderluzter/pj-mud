@@ -472,15 +472,15 @@ function clampInt(value, min, max, fallback) {
 
 // ---------------------------------------------------------------------------
 // SEED: the built-in "Demo" campaign, join code DEMO, reusing the original
-// hardcoded Ashwake world so Quick Start still works with zero setup.
+// hardcoded Haze Maze world so Quick Start still works with zero setup.
 // ---------------------------------------------------------------------------
 export function seedDemoCampaign() {
   const campaign = {
     id: "demo",
-    name: "Ashwake (Demo World)",
+    name: "Haze Maze (Demo World)",
     tagline: "A frontier of frost, bandits, and half-forgotten trade roads.",
     lore:
-      "Ashwake is a modest frontier region: a walled trade town (Millhaven), a river road, a wolf-haunted forest, " +
+      "Haze Maze is a modest frontier region: a walled trade town (Millhaven), a river road, a wolf-haunted forest, " +
       "and the cold foothills beyond. Nothing grand — no gods, no apocalypse — just a place where hunters, " +
       "merchants, and bandits make their living and travelers occasionally don't come back.",
     tone: "grounded low-fantasy, a little dangerous, understated",
@@ -588,4 +588,10 @@ export function seedDemoCampaign() {
   campaigns.set(campaign.id, campaign);
   joinCodes.set(campaign.joinCode, campaign.id);
   return campaign;
+}
+
+// Raw in-memory maps, used only by store/persistence.js to load and save
+// state around each request when a Redis store is configured.
+export function campaignStores() {
+  return { campaigns, joinCodes };
 }

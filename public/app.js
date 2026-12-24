@@ -4,9 +4,34 @@ const API = "/api";
 let player = null;
 let campaign = null; // full campaign object (regions/items/enemies/skillTree) for the active session
 let masterCampaign = null; // campaign the Master is currently editing (may differ from `campaign`)
-let masterKey = localStorage.getItem("ashwake_masterKey") || null;
-let masterCampaignId = localStorage.getItem("ashwake_masterCampaignId") || null;
+// Storage keys were renamed with the game (Ashwake -> Haze Maze); read the old
+// ones once so a Master who already saved a campaign in this browser keeps it.
+function readStored(newKey, oldKey) {
+  const value = localStorage.getItem(newKey) ?? localStorage.getItem(oldKey);
+  if (value !== null && localStorage.getItem(newKey) === null) {
+    localStorage.setItem(newKey, value);
+    localStorage.removeItem(oldKey);
+  }
+  return value;
+}
+let masterKey = readStored("hazemaze_masterKey", "ashwake_masterKey") || null;
+let masterCampaignId = readStored("hazemaze_masterCampaignId", "ashwake_masterCampaignId") || null;
 let partyPollTimer = null;
+
+// ---------------- Player's own OpenRouter key (optional) ----------------
+// Sent only on the requests that ask the AI to narrate (seek event / look).
+const AI_KEY_STORAGE = "hazemaze_openrouterKey";
+function getAiKey() {
+  return localStorage.getItem(AI_KEY_STORAGE) || "";
+}
+const nativeFetch = window.fetch.bind(window);
+window.fetch = (url, options = {}) => {
+  const key = getAiKey();
+  if (key && typeof url === "string" && url.startsWith(`${API}/player/`) && /\/(event|look)$/.test(url)) {
+    options = { ...options, headers: { ...(options.headers || {}), "X-OpenRouter-Key": key } };
+  }
+  return nativeFetch(url, options);
+};
 
 function sleep(ms) {
   return new Promise((r) => setTimeout(r, ms));
@@ -20,7 +45,7 @@ function show(id) {
 // BOOT LOG (landing screen)
 // ================================================================
 const bootLines = [
-  "ASHWAKE CAMPAIGN ENGINE v0.3",
+  "HAZE MAZE CAMPAIGN ENGINE v0.3",
   "loading narrative core .......... ok",
   "awaiting Master or player ....... ok",
   ""
@@ -34,6 +59,42 @@ async function typeBoot() {
   }
 }
 typeBoot();
+
+function renderAiKeyStatus() {
+  document.getElementById("aiKeyToggle").textContent = getAiKey()
+    ? "AI narration: your OpenRouter key · change"
+    : "AI narration: offline · add your OpenRouter key";
+}
+renderAiKeyStatus();
+
+function toggleAiKeyForm(open) {
+  document.getElementById("aiKeyForm").classList.toggle("hidden", !open);
+  document.getElementById("aiKeyRow").classList.toggle("hidden", open);
+  document.getElementById("landingChoices").classList.toggle("hidden", open);
+  if (open) document.getElementById("aiKeyInput").focus();
+}
+document.getElementById("aiKeyToggle").addEventListener("click", () => {
+  document.getElementById("joinForm").classList.add("hidden");
+  toggleAiKeyForm(true);
+});
+document.getElementById("aiKeyBackBtn").addEventListener("click", () => toggleAiKeyForm(false));
+document.getElementById("aiKeySaveBtn").addEventListener("click", () => {
+  const value = document.getElementById("aiKeyInput").value.trim();
+  if (!/^sk-or-[A-Za-z0-9_-]{10,200}$/.test(value)) {
+    alert("That doesn't look like an OpenRouter key (it starts with sk-or-).");
+    return;
+  }
+  localStorage.setItem(AI_KEY_STORAGE, value);
+  document.getElementById("aiKeyInput").value = "";
+  renderAiKeyStatus();
+  toggleAiKeyForm(false);
+});
+document.getElementById("aiKeyClearBtn").addEventListener("click", () => {
+  localStorage.removeItem(AI_KEY_STORAGE);
+  document.getElementById("aiKeyInput").value = "";
+  renderAiKeyStatus();
+  toggleAiKeyForm(false);
+});
 
 // ================================================================
 // LANDING
@@ -190,15 +251,15 @@ async function startSession() {
 function saveMasterCreds(id, key) {
   masterCampaignId = id;
   masterKey = key;
-  localStorage.setItem("ashwake_masterCampaignId", id);
-  localStorage.setItem("ashwake_masterKey", key);
+  localStorage.setItem("hazemaze_masterCampaignId", id);
+  localStorage.setItem("hazemaze_masterKey", key);
 }
 
 function clearMasterCreds() {
   masterCampaignId = null;
   masterKey = null;
-  localStorage.removeItem("ashwake_masterCampaignId");
-  localStorage.removeItem("ashwake_masterKey");
+  localStorage.removeItem("hazemaze_masterCampaignId");
+  localStorage.removeItem("hazemaze_masterKey");
 }
 
 async function renderMasterScreen() {

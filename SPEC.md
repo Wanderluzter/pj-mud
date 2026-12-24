@@ -1,4 +1,4 @@
-# SPEC — Ashwake as a Campaign Engine
+# SPEC — Haze Maze as a Campaign Engine
 
 ## Goal
 
@@ -121,7 +121,7 @@ custom tab needing bespoke gameplay code.
   than free text, so the whitelist enforcement described above actually
   has real catalogs behind it.
 - A built-in seeded "Demo" campaign (join code `DEMO`) so Quick Start still
-  works with zero setup, using the original Ashwake world as its content —
+  works with zero setup, using the original Haze Maze world (formerly Ashwake) as its content —
   now including a full NPC catalog, flora templates, and 3 starter classes.
 
 ## Explicit scope cuts (documented, not built)
